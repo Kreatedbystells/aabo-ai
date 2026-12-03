@@ -79,8 +79,13 @@ for url, name in PLAN:
                              capture_output=True, text=True).stdout
         dims = " ".join(x.split(": ")[1] for x in out.strip().splitlines()[1:])
         print(f"      saved {name}.png  {dims}  (h_css={h})")
-# Row 008: the landing state. Clear the field, let the normalisation hint disappear, and capture
-# the whole page — masthead, badge row, specimens, the log the replay built, and the footer.
+# Row 008: the landing state. Reload the page so the result panel from row 007 is gone — a
+# landing figure that still carries a verdict panel is not the landing state — then clear the
+# field, let the normalisation hint disappear, and capture the whole page: masthead, badge row,
+# the three-step strip, the log the replay built, and the footer.
+goto_url("http://127.0.0.1:8077")
+wait_for_load()
+time.sleep(1.5)
 js("""(() => {
   const i = document.querySelector('input#url');
   i.value = '';
@@ -89,6 +94,8 @@ js("""(() => {
   return true;
 })()""")
 time.sleep(1.5)
+assert not js("(() => document.querySelector('#result') ? document.querySelector('#result').innerHTML.trim().length : 0)()"), \
+    "the landing figure must carry no verdict panel"
 h = js("(() => Math.ceil(document.documentElement.scrollHeight))()")
 shot = cdp("Page.captureScreenshot", format="png", captureBeyondViewport=True,
            clip={"x": 0, "y": 0, "width": 1180, "height": h, "scale": 1})
