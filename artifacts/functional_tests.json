@@ -61,7 +61,7 @@
       "id": "NFR1",
       "requirement": "median classification time under 1 second",
       "passed": true,
-      "observed": "n=30, median=14.8 ms, min=11.8 ms, max=16.7 ms"
+      "observed": "n=30, median=13.9 ms, min=11.7 ms, max=14.6 ms"
     },
     {
       "id": "NFR5",
@@ -78,9 +78,9 @@
   ],
   "latency": {
     "n": 30,
-    "median_ms": 14.76,
-    "min_ms": 11.83,
-    "max_ms": 16.7,
-    "mean_ms": 14.93
+    "median_ms": 13.91,
+    "min_ms": 11.71,
+    "max_ms": 14.61,
+    "mean_ms": 13.8
   }
 }
