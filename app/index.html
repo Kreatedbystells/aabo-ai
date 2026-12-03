@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aabo AI — read a link before you trust it</title>
-<meta name="description" content="Aabo AI reads the structure of a web address — not the page behind it — and returns a verdict with the evidence that produced it.">
+<title>Aabo AI: check a link before you click it</title>
+<meta name="description" content="Paste a link and get a straight answer. Aabo AI reads the link itself, never the page behind it, and shows you the reasons behind the verdict.">
 <meta name="theme-color" content="#f4f5f6">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Aabo AI — read a link before you trust it">
-<meta property="og:description" content="Paste an address. Sixteen measurements of the URL string, one verdict, and the evidence behind it.">
+<meta property="og:title" content="Aabo AI: check a link before you click it">
+<meta property="og:description" content="Paste a link. Sixteen readings of the link string, one verdict, and the reasons for it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23f4f5f6'/><path d='M8 14h10M8 50h10M13 14v36' stroke='%2312131a' stroke-width='3' fill='none'/><path d='M38 20h18M38 44h18M47 20v24' stroke='%23452f7d' stroke-width='3' fill='none'/><circle cx='47' cy='32' r='5' fill='%23452f7d'/></svg>">
 <style>
 /* ── tokens ───────────────────────────────────────────────────────────────── */
@@ -114,7 +114,16 @@ form.read{margin-top:var(--s5);display:flex;gap:var(--s2);align-items:stretch}
 .chip:hover{background:var(--paper)}
 .chip:hover .u{color:var(--violet);text-decoration:underline;text-underline-offset:3px}
 .chip .u{color:var(--ink)}
-.chip .k{margin-left:auto;font-size:var(--fs-11);color:var(--ink-3);text-align:right}
+.chip .k{margin-left:auto;font-size:var(--fs-11);color:var(--ink-3);text-align:right;
+         visibility:hidden}
+.chip.done .k{visibility:visible}
+.chip .you{display:block;font-family:var(--sans);font-weight:600;white-space:nowrap}
+.chip.right .you{color:var(--green)}
+.chip.wrong .you{color:var(--red)}
+.samples .q{margin-top:var(--s2);font-size:var(--fs-13);color:var(--ink-2)}
+.score{margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--rule);
+       font:400 var(--fs-12)/1.7 var(--sans);color:var(--ink-2)}
+.score b{font-family:var(--mono);color:var(--ink)}
 
 /* the standing key: three terse statements, ruled */
 .key{margin-top:var(--s5);background:var(--paper);border:1px solid var(--rule)}
@@ -351,9 +360,9 @@ footer{background:var(--paper);border-top:1.5px solid var(--ink);margin-top:var(
 <main class="wrap">
 
   <section class="ask">
-    <h1>Read a link before you trust it.</h1>
-    <p class="lede">Paste an address. The classifier reads the structure of the URL itself — never the
-      page behind it — and returns a verdict with the evidence that produced it.</p>
+    <h1>Check a link before you click it.</h1>
+    <p class="lede">Paste an address and get a straight answer. The link itself is what gets read,
+      never the page behind it.</p>
 
     <form class="read" id="form" autocomplete="off">
       <div class="field">
@@ -361,43 +370,45 @@ footer{background:var(--paper);border-top:1.5px solid var(--ink);margin-top:var(
         <input id="url" type="text" inputmode="url" spellcheck="false"
                placeholder="https://example.com/login/verify-account">
       </div>
-      <button class="go" id="go" type="submit">Read the address</button>
+      <button class="go" id="go" type="submit">Check the link</button>
     </form>
 
     <div class="hint">
-      <span><kbd>↵</kbd> to read</span>
-      <span><kbd id="kbdmod">⌘K</kbd> to focus the field</span>
-      <span>a bare hostname is fine</span>
+      <span><kbd>↵</kbd> to check</span>
+      <span><kbd id="kbdmod">⌘K</kbd> to jump to the box</span>
+      <span>a bare domain like gtbank.com is fine</span>
     </div>
 
     <div class="norm" id="norm">
-      <span>no scheme given — read as <b id="normurl"></b></span>
+      <span>no scheme given, so it is checked as <b id="normurl"></b></span>
       <span class="as" role="group" aria-label="Scheme to assume">
         <button type="button" data-assume="https" class="on">https</button>
         <button type="button" data-assume="http">http</button>
       </span>
     </div>
 
-    <div class="samples">
-      <p class="cap">three addresses to try</p>
-      <div class="chip" data-u="https://www.gtbank.com/personal-banking" role="button" tabindex="0">
+    <div class="samples" id="quiz">
+      <p class="cap">spot the trap</p>
+      <p class="q">One of these three is a real phishing link. Which one?</p>
+      <div class="chip" data-u="https://www.gtbank.com/personal-banking" data-a="0" role="button" tabindex="0">
         <span class="u">www.gtbank.com/personal-banking</span>
         <span class="k">a real bank</span>
       </div>
-      <div class="chip" data-u="http://aacworks.com/wp-admin/images/system/template/verify.php" role="button" tabindex="0">
+      <div class="chip" data-u="http://aacworks.com/wp-admin/images/system/template/verify.php" data-a="1" role="button" tabindex="0">
         <span class="u">aacworks.com/wp-admin/images/system/template/verify.php</span>
         <span class="k">a phishing URL from a feed</span>
       </div>
-      <div class="chip" data-u="https://www.jumia.com.ng/phones-tablets/" role="button" tabindex="0">
+      <div class="chip" data-u="https://www.jumia.com.ng/phones-tablets/" data-a="0" role="button" tabindex="0">
         <span class="u">www.jumia.com.ng/phones-tablets/</span>
-        <span class="k">local retailer</span>
+        <span class="k">a local retailer</span>
       </div>
+      <p class="score" id="score">Pick one and find out.</p>
     </div>
 
     <div class="key">
-      <div><b>never fetched</b><span>No page behind the link is ever fetched, here or by the service that scores it.</span></div>
-      <div><b>scored here</b><span>Scoring happens on this site's own server — the model does not run in your browser.</span></div>
-      <div><b>no sharing</b><span>The address is sent to no third parties, and no page of it is opened.</span></div>
+      <div><b>never opened</b><span>No page behind the link is ever fetched, not by this site and not by the model.</span></div>
+      <div><b>scored here</b><span>Scoring happens on this site's own server, so nothing runs in your browser.</span></div>
+      <div><b>kept private</b><span>The link goes to no third parties, and we never open it.</span></div>
     </div>
   </section>
 
@@ -423,13 +434,13 @@ footer{background:var(--paper);border-top:1.5px solid var(--ink);margin-top:var(
         <h3>what this is</h3>
         <dl>
           <dt>the input</dt>
-          <dd>Sixteen measurements of the URL string — its length, its depth, its path, its tokens — computed from the string alone, with no request to the address itself.</dd>
+          <dd>Sixteen readings of the link string: its length, its depth, its path, the words in it. All computed from the string, with no request made to the link.</dd>
           <dt>the bundled blocklist</dt>
-          <dd>112,433 domains reported as hostile. It can only support an accusation the classifier has already made: it never creates one, and it never clears one. Where a trusted list and this list disagree about the same domain, the verdict is shown as unverified and the disagreement is named.</dd>
+          <dd>112,433 domains reported as hostile. It can back up an accusation the model already made. It never makes one, and it never clears one. If a trusted list and this list disagree about the same domain, the verdict shows as unverified and the disagreement is named.</dd>
           <dt>the log</dt>
-          <dd>Each reading is written to the scan log above. On the hosted copy that log sits on the instance serving you and is cleared when it restarts, so it is not a durable record.</dd>
-          <dt>never definitive</dt>
-          <dd>A link read as legitimate can still be malicious if the page behind it is compromised after it was written. Check the address bar, not only this answer.</dd>
+          <dd>Every check is written to the scan log above. On the hosted copy that log sits on the instance serving you and is cleared when it restarts, so it is not a durable record.</dd>
+          <dt>never the last word</dt>
+          <dd>A link read as legitimate can still turn dangerous if the page behind it is taken over later. Check the address bar, not only this answer.</dd>
         </dl>
       </div>
       <div>
@@ -438,12 +449,12 @@ footer{background:var(--paper);border-top:1.5px solid var(--ink);margin-top:var(
           <div><dt>in-dataset accuracy<em>(held-out)</em></dt><dd>95.7%</dd></div>
           <div><dt>unseen addresses<em>(independent sources)</em></dt><dd>88.4%</dd></div>
           <div><dt>known domains<em>(best case)</em></dt><dd>95.5%</dd></div>
-          <div><dt>legit with a path, still accused<em>(measured)</em></dt><dd>41.6%</dd></div>
+          <div><dt>real links with a path, wrongly flagged<em>(measured)</em></dt><dd>41.6%</dd></div>
         </dl>
-        <p class="footnote">Model <b id="foot-model">rf-v2</b>, a Random Forest over 235,370 labelled URLs.
-          The 95.5 per cent is an upper bound: it resolves every conflict in favour of the legitimate
-          label, on a test set in which most legitimate addresses are bare domain names. A verdict is
-          decision support, never a guarantee.</p>
+        <p class="footnote">Model <b id="foot-model">rf-v2</b>, a Random Forest trained on 235,370
+          labelled links. The 95.5 per cent is the best case: it settles every disagreement in
+          favour of the legitimate answer, on a test set where most legitimate links are bare
+          domain names. Treat a verdict as a hint, not a guarantee.</p>
       </div>
     </div>
     <div class="base">
@@ -562,8 +573,34 @@ function focusMeasure(i){
 }
 
 /* ── wiring ───────────────────────────────────────────────────────────────── */
+/* ── spot the trap ──────────────────────────────────────────────────────────
+   One scored guess per page load, then the reading runs. The tally counts the visitor's own
+   calls and nothing else, and it lives in this page only. */
+let CALLED = 0, RIGHT = 0, RUN = 0;
+function tally(just){
+  const s = $('#score');
+  if (!CALLED){ s.textContent = 'Pick one and find out.'; return; }
+  s.innerHTML = (just ? (just.right ? '<b>Called it.</b> ' : '<b>Not this one.</b> ') : '') +
+    `<b>${RIGHT}</b> of <b>${CALLED}</b> right so far` + (RUN > 1 ? ` · <b>${RUN} in a row</b>` : '');
+}
 document.querySelectorAll('.chip').forEach(c => {
-  const go = () => { $('#url').value = c.dataset.u; $('#form').requestSubmit(); };
+  const k0 = c.querySelector('.k'); k0.dataset.k = k0.textContent;
+  const go = () => {
+    if (!c.classList.contains('done')){
+      const right = c.dataset.a === '1';
+      CALLED++; if (right){ RIGHT++; RUN++; } else { RUN = 0; }
+      document.querySelectorAll('.chip').forEach(x => {
+        x.classList.add('done');
+        if (x === c) x.classList.add(right ? 'right' : 'wrong');
+        const back = x === c ? (right ? 'you called it' : 'not this one')
+                             : (x.dataset.a === '1' ? 'this is the trap' : '');
+        const k = x.querySelector('.k');
+        k.innerHTML = esc(k.dataset.k) + (back ? ` <span class="you">· ${back}</span>` : '');
+      });
+      tally({right});
+    }
+    $('#url').value = c.dataset.u; $('#form').requestSubmit();
+  };
   c.addEventListener('click', go);
   c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 });
@@ -647,7 +684,7 @@ $('#form').addEventListener('submit', async e => {
   } catch (err) {
     $('#error').textContent = err.message; $('#error').classList.add('on');
   } finally {
-    go.disabled = false; go.textContent = 'Read the address';
+    go.disabled = false; go.textContent = 'Check the link';
   }
 });
 
@@ -663,11 +700,11 @@ function render(d){
     <section class="block det ${shown}" id="vcard">
       <div class="band">
         <span class="word" id="stamp">${WORD[shown] || shown}</span>
-        <span class="kv">p(phishing)<b class="p" id="prob">0.0%</b></span>
+        <span class="kv">phishing chance<b class="p" id="prob">0.0%</b></span>
         <span class="kv">confidence<b id="conf">0.0%</b></span>
-        <span class="kv">read time<b id="lat">0 ms</b></span>
+        <span class="kv">read in<b id="lat">0 ms</b></span>
         <span class="kv">model<b id="model"></b></span>
-        ${dom != null ? `<span class="kv alt">domain alone<b>${dom.toFixed(1)}%</b></span>` : ''}
+        ${dom != null ? `<span class="kv alt">the domain on its own<b>${dom.toFixed(1)}%</b></span>` : ''}
       </div>
       <p class="target" id="target"></p>
       <figure class="scale" id="scale" role="img"
@@ -679,15 +716,15 @@ function render(d){
     </section>
 
     <section class="block" id="specimen">
-      <h2>the address, read <span>the string, and nothing behind it</span></h2>
+      <h2>the link, read <span>the string only, nothing behind it</span></h2>
       <div class="spec" id="spec"></div>
-      <p class="legend">Each number is a measurement in the panel below, marked where in the address
-        it was taken. The two length measures cover the whole address, so they carry no mark.</p>
+      <p class="legend">Each number is a row in the panel below, marked where in the link it was
+        read. The two readings that cover the whole link get no mark.</p>
       <div class="panel" id="fams"></div>
     </section>
 
     <section class="block" id="evcard">
-      <h2>what carried the verdict <span>weight of each characteristic</span></h2>
+      <h2>what moved the score <span>weight of each reading</span></h2>
       <div class="in"><table class="wt"><tbody id="ev"></tbody></table></div>
     </section>`;
 
@@ -706,7 +743,7 @@ function render(d){
       (x % 25 === 0 ? `<span class="lbl" style="left:${x}%">${(x/100).toFixed(2)}</span>` : '')
     ).join('') +
     `<span class="bound" style="left:50%" aria-hidden="true"></span>
-     <span class="boundlbl" style="left:50%">boundary 0.50</span>
+     <span class="boundlbl" style="left:50%">cut-off 0.50</span>
      <span class="flag" id="knob" aria-hidden="true"></span>`;
 
   reveal($('#vcard'), 0);
@@ -718,32 +755,31 @@ function render(d){
   setTimeout(() => { $('#knob').style.left = Math.max(0, Math.min(100, p)) + '%'; }, 200);
 
   $('#meta').innerHTML =
-    `<b>Confidence</b> is the same number as the phishing probability whenever the model accuses an
-     address. ` +
+    `<b>Confidence</b> and the phishing chance are the same number whenever the model accuses a
+     link, so seeing them match is expected. ` +
     (rep.known_domain
       ? `Domain status: <b>known</b>, listed in ${SRC[rep.matched_list || rep.list] || 'a bundled list'}.`
       : rep.hostile_listed
         ? (d.verdict === 'phishing'
-            ? `Domain status: <b>listed as hostile</b> — the bundled blocklist carries this domain, and
-               the classifier accused the address on its own.`
-            : `Domain status: <b>listed as hostile</b> in the bundled blocklist, but the classifier reads
-               this address as legitimate. The list never creates an accusation of its own.`)
+            ? `Domain status: <b>listed as hostile</b>, so the bundled blocklist backs the accusation up.`
+            : `Domain status: <b>listed as hostile</b> in the bundled blocklist, but the model reads
+               this link as legitimate. The list never makes an accusation on its own.`)
         : (dom != null && dom < 50
-            ? `Domain status: <b>not in any bundled reputation list</b>. Read on its own, the domain
-               <b>${rep.domain}</b> scores ${dom.toFixed(1)}%, below the 0.50 boundary, so the accusation
-               rests on the rest of the address rather than on the domain.`
-            : `Domain status: <b>not in any bundled reputation list</b>, so the score stands alone here.`));
+            ? `Domain status: <b>not on any bundled reputation list</b>. On its own, <b>${rep.domain}</b>
+               scores ${dom.toFixed(1)}%, under the 0.50 cut-off, so the alarm came from the rest of
+               the link rather than from the domain.`
+            : `Domain status: <b>not on any bundled reputation list</b>, so the score stands on its own.`));
 
   const note = $('#note');
   if (rep.conflict){
     note.className = 'note warn on';
     note.innerHTML = '<b>' + (rep.known_domain
-      ? 'Known domain — shown as unverified rather than malicious.'
-      : 'The domain alone reads as legitimate — shown as unverified rather than malicious.') +
+      ? 'On a trusted list, so this is unverified rather than malicious.'
+      : 'The domain on its own looks fine, so this is unverified rather than malicious.') +
       '</b> ' + rep.note;
   } else if (rep.hostile_listed && d.verdict === 'phishing'){
     note.className = 'note info on';
-    note.innerHTML = '<b>Supported by a bundled blocklist — the accusation stands.</b> ' + rep.note;
+    note.innerHTML = '<b>The bundled hostile list backs this accusation up.</b> ' + rep.note;
   } else if (rep.known_domain){
     note.className = 'note info on';
     note.innerHTML = '<b>Known domain.</b> ' + rep.domain + ' appears in ' +

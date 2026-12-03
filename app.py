@@ -220,34 +220,28 @@ def classify(req: ScanRequest):
     path_driven = bool(verdict == "phishing" and p_domain is not None and p_domain < 0.5)
 
     NOTE = {
-        "domain-first": ("The main domain — {domain} — reads as legitimate on its own, with "
-                         "everything after the slash removed. The accusation therefore comes "
-                         "from the rest of the address rather than from the domain itself, so "
-                         "the verdict is shown as unverified rather than malicious."),
-        "operator": ("The domain is in this deployment's own trusted-domain list, which the "
-                     "operator maintains first-hand. The classifier accused it anyway, so "
-                     "the verdict is shown as unverified rather than malicious."),
-        "global": ("The domain is in the bundled list of the 100,000 most popular domain "
-                   "names, but the classifier scored this URL as phishing. This pattern is "
-                   "usually a false positive: treat it as unverified rather than malicious."),
-        "nigerian": ("The domain is in the bundled Nigerian reputation list, but the "
-                     "classifier scored this URL as phishing. The global popularity list does "
-                     "not cover Nigerian domains at all, which is why this list is consulted "
-                     "separately. Treat the verdict as unverified rather than malicious."),
-        "restricted-registry": ("The host sits under a restricted Nigerian second-level "
-                                "registry (.gov.ng or .edu.ng), where registration is limited "
-                                "to verified institutions. That lowers the odds of a deceptive "
-                                "domain, but a compromised host is still possible, so treat the "
-                                "verdict as unverified rather than malicious."),
-        "hostile-support": ("The domain — {domain} — appears on the bundled list of domains "
-                            "reported as hostile, so the address is not shown as merely "
-                            "unverified: that list supports the accusation. It only ever supports "
-                            "an accusation the classifier has already made; it never creates one, "
-                            "and it never clears one."),
-        "hostile-overlap": (" The same domain also appears on the bundled list of domains "
-                            "reported as hostile, so the two lists disagree about it. The "
-                            "disagreement is shown rather than resolved silently in either "
-                            "direction: the accusation is not asserted, and it is not cleared."),
+        "domain-first": ("On its own, the main domain {domain} looks fine. The alarm came from "
+                         "the rest of the address rather than from the domain, so this is shown "
+                         "as unverified rather than malicious."),
+        "operator": ("The operator keeps this domain on a trusted list first-hand. The model "
+                     "flagged it anyway, so it is shown as unverified rather than malicious."),
+        "global": ("This domain is on the bundled list of the 100,000 most popular domains, but "
+                   "the model flagged the link. That pattern is usually a false positive, so "
+                   "treat it as unverified rather than malicious."),
+        "nigerian": ("This domain is on the bundled Nigerian reputation list, but the model "
+                     "flagged the link. The global popularity list barely covers Nigerian "
+                     "domains, which is why this list is kept. Treat it as unverified rather "
+                     "than malicious."),
+        "restricted-registry": ("This host sits under a restricted Nigerian registry (.gov.ng or "
+                                ".edu.ng), where only verified institutions can register. That "
+                                "makes trickery less likely, but a taken-over host is still "
+                                "possible, so treat it as unverified rather than malicious."),
+        "hostile-support": ("The domain {domain} is on the bundled list of hostile domains, so "
+                            "the flag stands: that list backs up an accusation the model already "
+                            "made. It never makes one, and it never clears one."),
+        "hostile-overlap": (" The same domain is also on the bundled hostile list, so the two "
+                            "lists disagree about it. You see the disagreement rather than a "
+                            "silent decision either way."),
     }
 
     # An accusation is downgraded to "unverified" — never cleared to "legitimate" — for either of
